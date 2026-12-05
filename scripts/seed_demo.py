@@ -14,7 +14,12 @@ import pathlib
 
 from app.clock import system_clock
 from app.config import load_settings
-from app.db import build_engine, build_session_factory, init_schema
+from app.db import (
+    build_engine,
+    build_session_factory,
+    require_migrated_schema,
+    reset_ticket_data,
+)
 from app.seed import seed_demo
 
 
@@ -25,7 +30,8 @@ def main() -> None:
 
     settings = load_settings()
     engine = build_engine(settings.database_url)
-    init_schema(engine)
+    require_migrated_schema(engine)
+    reset_ticket_data(engine)
     now = system_clock()
     factory = build_session_factory(engine)
     with factory() as session:

@@ -14,16 +14,18 @@
 
 ## 技术栈与目录
 
-- Python 3.11、FastAPI 0.115、SQLAlchemy 2.0、Alembic 1.14、pytest 8.4；
-- 默认 SQLite（免外部依赖，直接复跑），也接受 PostgreSQL 连接串；
+- Python 3.11、FastAPI 0.115、SQLAlchemy 2.0、Alembic 1.14、psycopg 3.2、pytest 8.4；
+- 数据库固定为 PostgreSQL 16（pgvector 0.8.7），连接串只从 `DATABASE_URL` 读；
+  没有该变量、或它不是 PostgreSQL 连接串，进程起不来、pytest 直接中止（返回码 2），
+  不存在本地文件库回退；表结构只由 Alembic 迁移链建出，代码里没有 `create_all`；
 - 目录：
 
 ```text
 app/            业务代码（配置、时钟、模型、签名、路由、服务层、种子数据）
 migrations/     Alembic 迁移（0001_initial 建 5 张表）
-scripts/        init_db / seed_demo / ac_check / curl_evidence
-tests/          pytest 用例（131 条）
-docs/checks/    验收证据日志（pytest / ac-states / curl / alembic）
+scripts/        pg_probe / pg_version / seed_demo / ac_check / curl_evidence / collect_evidence
+tests/          pytest 用例（138 条）
+docs/checks/    验收证据日志（pg-version / alembic / pytest / ac-states / negative-control / curl / summary）
 ```
 
 ## 快速开始
@@ -35,10 +37,10 @@ pip install -r requirements-dev.txt
 export TICKET_QR_SECRET="dev-only-请替换成 32 字节以上随机串"
 export TICKET_QR_SECRET_PREV=""        # 轮换期才填写
 export TICKET_QR_TTL_SECONDS=60        # 默认 60，允许 5..600
-export DATABASE_URL="sqlite+pysqlite:///./ticket_qr.sqlite3"
+export DATABASE_URL="postgresql+psycopg://<user>:<password>@<host>:<port>/<dbname>"
 
-python -m alembic upgrade head         # 或者 python -m scripts.init_db
-python -m scripts.seed_demo            # 灌入虚构演示数据并打印登录态
+python -m alembic upgrade head         # 唯一建表途径；缺表时接口与用例都会报错
+python -m scripts.seed_demo            # 清空业务表后灌入虚构演示数据并打印登录态
 python -m uvicorn app.asgi:app --host <host> --port <port>
 ```
 
@@ -128,16 +130,23 @@ T1.<base62(ticket_id)>.<exp unix 秒>.<8 位 nonce>.<sig>
 ## 测试与证据
 
 ```bash
-python -m pytest -q                                   # 131 passed
+python -m pytest -rA --durations=10                   # 138 passed（PostgreSQL 16）
+python -m scripts.pg_version                          # 服务端版本 / 库名 / pgvector / 迁移版本
 python -m scripts.ac_check                            # 按 AC 逐条打印期望/实测
 python -m scripts.seed_demo --out dataset.json        # 起服务前准备登录态
 python -m scripts.curl_evidence --base-url "$BASE_URL" --dataset dataset.json
-python -m alembic upgrade head && python -m alembic check
+python -m alembic upgrade head && python -m alembic current && python -m alembic check
+python -m scripts.collect_evidence                    # 一键重跑上面全部并写 docs/checks
 ```
 
-四个证据文件都在 `docs/checks/`：`pytest.log`、`ac-states.log`、`curl-evidence.log`、`alembic.log`。
+证据文件都在 `docs/checks/`：`pg-version.log`（服务端版本行）、`alembic.log`（三条命令的原文，
+可见 `Context impl PostgresqlImpl`）、`pytest.log`（头部有 `database: PostgreSQL 16.16`）、
+`ac-states.log`、`curl-evidence.log`、`negative-control.log`、`summary.log`。
 时间相关的用例全部用注入的 `FrozenClock`（`app/clock.py`），把时间拨到 `t0+59`、`t0+60`、`t0+61`
-来断言边界，不靠真实等待 60 秒，所以整个测试套件 1.5 秒内跑完。
+来断言边界，不靠真实等待 60 秒；但跑在真库上每条用例前会 TRUNCATE 五张表，整套 138 条约 80 秒。
+
+测试夹具只认 `DATABASE_URL`：缺失或非 PostgreSQL 会以返回码 2 中止整个会话；
+启动接口时 `create_app` 会核对 5 张表与 `alembic_version`，表不是迁移建的就直接拒绝启动。
 
 ## 验收标准对照
 
@@ -155,4 +164,5 @@ python -m alembic upgrade head && python -m alembic check
 - 服务不做二维码重放检测，同一枚码在 TTL 内可被多次扫描；重放防护属于闸机侧职责，
   如需服务端兜底可在 `mini_tickets.used_at` 上加「首次扫描写入」并配幂等键；
 - 未实现按 IP / 会员的限流，生产建议在网关层加；
-- SQLite 仅用于本地复跑，生产用 PostgreSQL 连接串即可，无需改代码。
+- 数据库只支持 PostgreSQL 16；测试与演示都在真库上跑，联调环境需要可写库（用例会 TRUNCATE 业务表）。
+- 证据脚本里有一处回环常量，仅用于在本机起临时 uvicorn 跑 curl；仓库与正文不含任何主机地址。

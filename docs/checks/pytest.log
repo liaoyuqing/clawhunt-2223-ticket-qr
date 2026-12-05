@@ -1,18 +1,179 @@
-# python -m pytest -q --durations=5
-# started 2026-12-05 09:45:55  elapsed 12.51s  exit=0
-........................................................................ [ 54%]
-...........................................................              [100%]
+# python -m pytest -rA --durations=10 (PostgreSQL 16)
+# started 2026-12-06 00:54:45  elapsed 76.27s  exit=0
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-8.4.2, pluggy-1.7.0
+database: PostgreSQL 16.16 (db=ticket2223_check user=postgres)
+pgvector: 0.8.7
+driver: psycopg 3.2.3
+rootdir: E:\AI接单\Clawhunt\delivery\work\2223\repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: hypothesis-6.170.27, asyncio-1.5.0, cov-6.0.0, html-4.2.0, metadata-3.1.1, playwright-0.10.0, timeout-2.3.1, xdist-3.6.1, Faker-40.69.0, anyio-4.15.1, hydra-core-1.3.2, typeguard-4.5.2
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 138 items
+
+tests\test_config.py ...................                                 [ 13%]
+tests\test_rotation.py .......                                           [ 18%]
+tests\test_ticket_api.py ...................                             [ 32%]
+tests\test_ticket_qr.py ................................................ [ 67%]
+.............................................                            [100%]
+
 ============================== warnings summary ===============================
 C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40
   C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-============================= slowest 5 durations =============================
-0.30s setup    tests/test_ticket_api.py::test_payload_is_regenerated_on_every_request
-0.12s setup    tests/test_ticket_api.py::test_valid_ticket_returns_full_view
-0.10s setup    tests/test_ticket_api.py::test_qr_payload_expires_after_sixty_seconds
-0.09s setup    tests/test_ticket_api.py::test_non_valid_status_omits_qr_fields[used-used]
-0.09s setup    tests/test_ticket_api.py::test_ticket_with_stale_version_is_signed_with_current_version
-131 passed, 1 warning in 4.15s
-# exit=0 elapsed=12.51s
+=================================== PASSES ====================================
+============================ slowest 10 durations =============================
+5.82s setup    tests/test_ticket_api.py::test_valid_ticket_returns_full_view
+3.44s setup    tests/test_ticket_api.py::test_revoked_wins_over_used
+3.36s setup    tests/test_ticket_api.py::test_unknown_session_is_401
+3.22s setup    tests/test_ticket_api.py::test_missing_session_is_401
+3.21s setup    tests/test_ticket_api.py::test_owner_can_read_only_own_signup
+3.17s setup    tests/test_ticket_api.py::test_non_valid_status_omits_qr_fields[used-used]
+3.14s setup    tests/test_ticket_api.py::test_non_valid_status_omits_qr_fields[expired-expired]
+3.13s setup    tests/test_ticket_api.py::test_expired_session_is_401
+3.12s setup    tests/test_ticket_api.py::test_ttl_override_flows_into_response
+3.10s setup    tests/test_ticket_api.py::test_malformed_signup_id_is_404
+=========================== short test summary info ===========================
+PASSED tests/test_config.py::test_defaults
+PASSED tests/test_config.py::test_missing_database_url_raises
+PASSED tests/test_config.py::test_non_postgresql_url_raises[sqlite+pysqlite:///./tickets.db]
+PASSED tests/test_config.py::test_non_postgresql_url_raises[sqlite://]
+PASSED tests/test_config.py::test_non_postgresql_url_raises[mysql+pymysql://u:p@db/t]
+PASSED tests/test_config.py::test_postgresql_variants_are_normalized[postgres://user:pw@db:5432/tickets]
+PASSED tests/test_config.py::test_postgresql_variants_are_normalized[postgresql://user:pw@db:5432/tickets]
+PASSED tests/test_config.py::test_postgresql_variants_are_normalized[postgresql+psycopg://user:pw@db:5432/tickets]
+PASSED tests/test_config.py::test_missing_secret_raises
+PASSED tests/test_config.py::test_short_secret_raises
+PASSED tests/test_config.py::test_short_prev_secret_raises
+PASSED tests/test_config.py::test_prev_equal_current_raises
+PASSED tests/test_config.py::test_invalid_ttl_raises[abc]
+PASSED tests/test_config.py::test_invalid_ttl_raises[0]
+PASSED tests/test_config.py::test_invalid_ttl_raises[4]
+PASSED tests/test_config.py::test_invalid_ttl_raises[601]
+PASSED tests/test_config.py::test_invalid_ttl_raises[-60]
+PASSED tests/test_config.py::test_rotation_window_flag
+PASSED tests/test_config.py::test_database_url_override
+PASSED tests/test_rotation.py::test_prev_key_token_verifies_during_rotation_window
+PASSED tests/test_rotation.py::test_prev_key_token_fails_once_prev_is_removed
+PASSED tests/test_rotation.py::test_prev_key_token_still_expires
+PASSED tests/test_rotation.py::test_current_key_token_verifies_while_both_keys_configured
+PASSED tests/test_rotation.py::test_unknown_third_key_is_rejected
+PASSED tests/test_rotation.py::test_prev_key_token_is_version_mismatch_after_bump
+PASSED tests/test_rotation.py::test_full_rotation_runbook_behaviour
+PASSED tests/test_ticket_api.py::test_valid_ticket_returns_full_view
+PASSED tests/test_ticket_api.py::test_event_start_at_is_iso8601_utc
+PASSED tests/test_ticket_api.py::test_holder_comes_from_form_snapshot_without_contacts
+PASSED tests/test_ticket_api.py::test_qr_payload_binds_ticket_and_verifies
+PASSED tests/test_ticket_api.py::test_qr_payload_expires_after_sixty_seconds
+PASSED tests/test_ticket_api.py::test_payload_is_regenerated_on_every_request
+PASSED tests/test_ticket_api.py::test_ticket_with_stale_version_is_signed_with_current_version
+PASSED tests/test_ticket_api.py::test_non_valid_status_omits_qr_fields[used-used]
+PASSED tests/test_ticket_api.py::test_non_valid_status_omits_qr_fields[revoked-revoked]
+PASSED tests/test_ticket_api.py::test_non_valid_status_omits_qr_fields[expired-expired]
+PASSED tests/test_ticket_api.py::test_revoked_wins_over_used
+PASSED tests/test_ticket_api.py::test_other_members_signup_is_indistinguishable_from_missing
+PASSED tests/test_ticket_api.py::test_owner_can_read_only_own_signup
+PASSED tests/test_ticket_api.py::test_soft_deleted_signup_is_404
+PASSED tests/test_ticket_api.py::test_malformed_signup_id_is_404
+PASSED tests/test_ticket_api.py::test_missing_session_is_401
+PASSED tests/test_ticket_api.py::test_unknown_session_is_401
+PASSED tests/test_ticket_api.py::test_expired_session_is_401
+PASSED tests/test_ticket_api.py::test_ttl_override_flows_into_response
+PASSED tests/test_ticket_qr.py::test_payload_has_five_segments_and_t1_prefix
+PASSED tests/test_ticket_qr.py::test_signature_matches_independent_hmac_computation
+PASSED tests/test_ticket_qr.py::test_signature_decodes_to_16_bytes
+PASSED tests/test_ticket_qr.py::test_roundtrip_returns_ticket_id
+PASSED tests/test_ticket_qr.py::test_expires_at_equals_now_plus_ttl_and_payload_segment
+PASSED tests/test_ticket_qr.py::test_ttl_is_configurable
+PASSED tests/test_ticket_qr.py::test_nonce_is_eight_alnum_chars_and_random
+PASSED tests/test_ticket_qr.py::test_valid_one_second_before_expiry
+PASSED tests/test_ticket_qr.py::test_expired_exactly_at_ttl_boundary
+PASSED tests/test_ticket_qr.py::test_expired_after_ttl
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[0]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[1]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[3]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[4]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[5]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[6]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[7]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[8]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[9]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[10]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[11]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[12]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[13]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[14]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[15]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[16]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[17]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[18]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[19]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[20]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[21]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[22]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[23]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[24]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[26]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[27]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[28]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[29]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[30]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[31]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[32]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[33]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[34]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[35]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[37]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[38]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[39]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[40]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[41]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[42]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[43]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[44]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[46]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[47]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[48]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[49]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[50]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[51]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[52]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[53]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[54]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[55]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[56]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[57]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[58]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[59]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[60]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[61]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[62]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[63]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[64]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[65]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[66]
+PASSED tests/test_ticket_qr.py::test_tampering_any_payload_char_yields_bad_signature[67]
+PASSED tests/test_ticket_qr.py::test_tampering_a_separator_is_a_structural_error[2]
+PASSED tests/test_ticket_qr.py::test_tampering_a_separator_is_a_structural_error[25]
+PASSED tests/test_ticket_qr.py::test_tampering_a_separator_is_a_structural_error[36]
+PASSED tests/test_ticket_qr.py::test_tampering_a_separator_is_a_structural_error[45]
+PASSED tests/test_ticket_qr.py::test_wrong_secret_is_bad_signature
+PASSED tests/test_ticket_qr.py::test_version_increment_yields_version_mismatch
+PASSED tests/test_ticket_qr.py::test_stale_version_without_history_is_only_bad_signature
+PASSED tests/test_ticket_qr.py::test_current_version_after_rotation_still_verifies
+PASSED tests/test_ticket_qr.py::test_structurally_invalid_payloads_are_bad_format[]
+PASSED tests/test_ticket_qr.py::test_structurally_invalid_payloads_are_bad_format[T1]
+PASSED tests/test_ticket_qr.py::test_structurally_invalid_payloads_are_bad_format[T1.abc.123.abcdefgh]
+PASSED tests/test_ticket_qr.py::test_structurally_invalid_payloads_are_bad_format[T1.abc.123.abcdefgh.sig.extra]
+PASSED tests/test_ticket_qr.py::test_structurally_invalid_payloads_are_bad_format[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]
+PASSED tests/test_ticket_qr.py::test_verify_uses_constant_time_compare
+PASSED tests/test_ticket_qr.py::test_base62_roundtrip_for_random_uuids
+PASSED tests/test_ticket_qr.py::test_base62_of_zero_and_one
+PASSED tests/test_ticket_qr.py::test_base62_decode_rejects_illegal_input
+PASSED tests/test_ticket_qr.py::test_payload_carries_no_personal_information
+PASSED tests/test_ticket_qr.py::test_sign_rejects_bad_arguments
+================== 138 passed, 1 warning in 73.86s (0:01:13) ==================
+# exit=0 elapsed=76.27s

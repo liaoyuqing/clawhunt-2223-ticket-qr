@@ -33,7 +33,7 @@ def to_unix(value: datetime) -> int:
 
 
 def to_utc(value: datetime) -> datetime:
-    """统一转成 UTC 再输出，避免 SQLite 读回的新 naive 时间被误当本地时间。"""
+    """统一转成 UTC 再输出：数据库里是 timestamptz，读回可能是无 tz 的会话时区。"""
 
     if value.tzinfo is None:
         return value.replace(tzinfo=timezone.utc)

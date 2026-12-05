@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine
 from . import __version__
 from .clock import Clock, system_clock
 from .config import Settings, load_settings
-from .db import build_engine, build_session_factory, init_schema
+from .db import build_engine, build_session_factory, require_migrated_schema
 from .routes_tickets import router as tickets_router
 
 
@@ -17,17 +17,18 @@ def create_app(
     settings: Settings | None = None,
     engine: Engine | None = None,
     clock: Clock | None = None,
-    auto_create: bool = True,
+    require_schema: bool = True,
 ) -> FastAPI:
     """组装应用。三处可注入：配置、数据库引擎、时钟（测试冻结时间用）。
 
-    auto_create 只影响是否顺手建表；生产建议关掉，由 Alembic 迁移负责。
+    require_schema 默认开启：启动时核对 5 张业务表与 alembic 版本，
+    库没迁移就直接起不来，避免把「表是 create_all 建的」这种环境当成验收环境。
     """
 
     settings = settings or load_settings()
     engine = engine or build_engine(settings.database_url)
-    if auto_create:
-        init_schema(engine)
+    if require_schema:
+        require_migrated_schema(engine)
 
     app = FastAPI(
         title="会员空间平台 · 电子票动态二维码令牌",

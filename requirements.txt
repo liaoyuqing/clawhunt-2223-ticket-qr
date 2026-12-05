@@ -3,5 +3,5 @@ uvicorn==0.34.0
 SQLAlchemy==2.0.36
 alembic==1.14.0
 pydantic==2.10.4
-# 只有连 PostgreSQL 16 时才需要；默认 SQLite 不装也能跑。
+# PostgreSQL 16 驱动：唯一受支持的数据库，必装。
 psycopg[binary]==3.2.3

@@ -1,33 +1,33 @@
 # python -m scripts.curl_evidence --base-url "$BASE_URL" --dataset <dataset.json>
-# started 2026-12-05 09:46:11  elapsed 1.29s  exit=0
-$ curl -sS -H "X-Mini-Session: $LIN_TOKEN" -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/b92fe1fb-8318-4a8d-b6a3-3da57efa7ed2"
+# started 2026-12-06 00:55:06  elapsed 2.82s  exit=0
+$ curl -sS -H "X-Mini-Session: $LIN_TOKEN" -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/7b245d21-f88b-414f-9025-b1f96ef29dac"
 status=200
-body={"ticket_no":"TKT-2026-000101","event":{"title":"2026 冬季产业资源对接会","start_at":"2026-12-12T01:46:06Z","venue_name":"云栖会客厅 A 厅"},"holder":{"name":"林晚晴","company":"晨屿科技"},"status":"valid","qr_payload":"T1.5FgkJ8SBL2DKbHsQdVx2ui.1796435230.AcLky4CZ.sXMfNlw98TDi7TAmFnAd5g","qr_expires_at":1796435230,"server_time":1796435170}
+body={"ticket_no":"TKT-2026-000101","event":{"title":"2026 冬季产业资源对接会","start_at":"2026-12-12T16:54:57Z","venue_name":"云栖会客厅 A 厅"},"holder":{"name":"林晚晴","company":"晨屿科技"},"status":"valid","qr_payload":"T1.62tIDsAdDMJqgEEjsJkc8v.1796489764.Djr7ihqm.tAZ7xJQairP_NaY3CLiodQ","qr_expires_at":1796489764,"server_time":1796489704}
 
 [PASS] 本人查有效票 200 | status=200
 [PASS] 响应含 qr_payload | keys=['event', 'holder', 'qr_expires_at', 'qr_payload', 'server_time', 'status', 'ticket_no']
 [PASS] 二维码 60 秒有效 | qr_expires_at-server_time=60
-$ curl -sS -H "X-Mini-Session: $SU_TOKEN" -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/b92fe1fb-8318-4a8d-b6a3-3da57efa7ed2"
+$ curl -sS -H "X-Mini-Session: $SU_TOKEN" -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/7b245d21-f88b-414f-9025-b1f96ef29dac"
 status=404
 body={"detail":"not_found"}
 
 [PASS] 他人查本人票 404 | status=404
 [PASS] 他人查本人票 detail=not_found | {"detail":"not_found"}
-$ curl -sS -H "X-Mini-Session: $SU_TOKEN" -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/4161c6ba-10ce-41b3-b6c3-90db2dc906bc"
+$ curl -sS -H "X-Mini-Session: $SU_TOKEN" -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/9fbe10cb-7dc0-4a40-85d5-cf6d51832e1c"
 status=404
 body={"detail":"not_found"}
 
 [PASS] 不存在票与越权票响应体一致 | {"detail":"not_found"} vs {"detail":"not_found"}
-$ curl -sS -H "X-Mini-Session: $LIN_TOKEN" -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/dab91f78-d6a3-4681-8d69-665b7d6953fe"
+$ curl -sS -H "X-Mini-Session: $LIN_TOKEN" -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/ec359521-e394-4bf3-a96f-99539c00ad38"
 status=200
-body={"ticket_no":"TKT-2026-000103","event":{"title":"2026 冬季产业资源对接会","start_at":"2026-12-12T01:46:06Z","venue_name":"云栖会客厅 A 厅"},"holder":{"name":"林晚晴","company":"晨屿科技"},"status":"revoked","server_time":1796435171}
+body={"ticket_no":"TKT-2026-000103","event":{"title":"2026 冬季产业资源对接会","start_at":"2026-12-12T16:54:57Z","venue_name":"云栖会客厅 A 厅"},"holder":{"name":"林晚晴","company":"晨屿科技"},"status":"revoked","server_time":1796489705}
 
 [PASS] 作废票 200 且 status=revoked | status=200 body_status=revoked
 [PASS] 作废票无 qr_payload | keys=['event', 'holder', 'server_time', 'status', 'ticket_no']
-$ curl -sS -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/b92fe1fb-8318-4a8d-b6a3-3da57efa7ed2"
+$ curl -sS -w "\n<status=%{http_code}>" "$BASE_URL/api/mini/tickets/7b245d21-f88b-414f-9025-b1f96ef29dac"
 status=401
 body={"detail":"invalid_session"}
 
 [PASS] 缺登录态 401 | status=401 body={"detail":"invalid_session"}
 [OK] curl 取证全部符合期望
-# exit=0 elapsed=1.29s
+# exit=0 elapsed=2.82s

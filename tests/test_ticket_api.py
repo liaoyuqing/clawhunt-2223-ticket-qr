@@ -240,12 +240,12 @@ def test_ttl_override_flows_into_response(
     engine, dataset: DemoDataset, clock
 ) -> None:
     settings = Settings(
-        database_url="sqlite+pysqlite://",
+        database_url=engine.url.render_as_string(hide_password=False),
         ticket_qr_secret=TEST_SECRET,
         ticket_qr_secret_prev=None,
         ticket_qr_ttl_seconds=120,
     )
-    app = create_app(settings=settings, engine=engine, clock=clock, auto_create=False)
+    app = create_app(settings=settings, engine=engine, clock=clock, require_schema=False)
     with TestClient(app) as custom_client:
         body = fetch_ticket(custom_client, dataset, "lin", "valid").json()
     assert body["qr_expires_at"] == FROZEN_NOW + 120

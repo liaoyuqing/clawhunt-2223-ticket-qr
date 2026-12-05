@@ -1,7 +1,8 @@
 step,exit,elapsed_s
-pytest.log,0,12.51
-ac-states.log,0,3.22
-negative-control.log,0,0.25
-alembic.log,0,5.49
-curl-evidence.log,0,1.29
-steps=5 failed=[] RESULT=PASS
+pg-version.log,0,3.06
+alembic.log,0,13.79
+pytest.log,0,76.27
+ac-states.log,0,9.43
+negative-control.log,0,0.16
+curl-evidence.log,0,2.82
+steps=6 failed=[] RESULT=PASS

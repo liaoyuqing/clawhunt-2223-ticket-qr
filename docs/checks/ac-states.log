@@ -1,5 +1,5 @@
 # python -m scripts.ac_check
-# started 2026-12-05 09:45:58  elapsed 3.22s  exit=0
+# started 2026-12-06 00:54:54  elapsed 9.43s  exit=0
 [AC1] 篡改签名段/载荷段任一字符 | 期望=bad_signature | 实测=bad_signature | PASS | 证据=scripts/ac_check.py:AC1
 [AC1] 非分隔符位置全部命中 bad_signature | 期望=64 | 实测=64 | PASS | 证据=scripts/ac_check.py:AC1
 [AC1] 篡改段分隔符 | 期望=bad_format | 实测=bad_format | PASS | 证据=scripts/ac_check.py:AC1
@@ -20,4 +20,4 @@
 [AC4] 作废票 qr_expires_at 字段 | 期望=False | 实测=False | PASS | 证据=scripts/ac_check.py:AC4
 
 [OK] 四条验收标准的证据全部符合期望
-# exit=0 elapsed=3.22s
+# exit=0 elapsed=9.43s

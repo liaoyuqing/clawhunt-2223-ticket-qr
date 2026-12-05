@@ -17,8 +17,13 @@ import uuid
 from fastapi.testclient import TestClient
 
 from app.clock import FrozenClock
-from app.config import Settings
-from app.db import build_engine, build_session_factory, init_schema
+from app.config import Settings, load_settings
+from app.db import (
+    build_engine,
+    build_session_factory,
+    require_migrated_schema,
+    reset_ticket_data,
+)
 from app.main import create_app
 from app.models import MiniTicket
 from app.seed import seed_demo
@@ -47,21 +52,25 @@ def emit(ac: str, item: str, expected: object, actual: object, evidence: str) ->
         failures.append(f"{ac} {item}: 期望 {expected!r} 实测 {actual!r}")
 
 
-def build_client() -> tuple[TestClient, object]:
+def build_client() -> tuple[TestClient, object, object]:
+    """连 DATABASE_URL 指向的 PostgreSQL 库；表必须已由 alembic upgrade head 建好。"""
+
+    base = load_settings()
     settings = Settings(
-        database_url="sqlite+pysqlite://",
+        database_url=base.database_url,
         ticket_qr_secret=SECRET,
         ticket_qr_secret_prev=SECRET_PREV,
         ticket_qr_ttl_seconds=60,
     )
     engine = build_engine(settings.database_url)
-    init_schema(engine)
+    require_migrated_schema(engine)
+    reset_ticket_data(engine)
     factory = build_session_factory(engine)
     clock = FrozenClock(NOW)
     with factory() as session:
         dataset = seed_demo(session, now=NOW)
         session.commit()
-    app = create_app(settings=settings, engine=engine, clock=clock, auto_create=False)
+    app = create_app(settings=settings, engine=engine, clock=clock, require_schema=False)
     return TestClient(app), dataset, factory
 
 
