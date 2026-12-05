@@ -1,0 +1,10 @@
+# python -m scripts.negative_control
+# started 2026-12-05 09:45:58  elapsed 0.25s  exit=0
+[PASS] TTL=60 在 t0+60 过期 | 预测=expired 实测=expired
+[PASS] TTL 拨到 61 后 t0+60 不再过期 | 预测=ok 实测=ok
+[PASS] 版本不变时旧码可用 | 预测=ok 实测=ok
+[PASS] 当前版本切到 2 后旧码 version_mismatch | 预测=version_mismatch 实测=version_mismatch
+[PASS] 密钥换掉后同一枚码 bad_signature | 预测=bad_signature 实测=bad_signature
+[PASS] 改一个字符后 bad_signature | 预测=bad_signature 实测=bad_signature
+[OK] 四个因子各自翻转后结论都随之改变，正向断言不是空断言
+# exit=0 elapsed=0.25s

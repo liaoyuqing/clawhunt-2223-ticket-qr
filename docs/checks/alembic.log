@@ -1,0 +1,18 @@
+# alembic upgrade head / current / check
+# started 2026-12-05 09:46:04  elapsed 5.49s  exit=0
+$ -m alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001_initial, Initial schema: members, sessions, events, signups, tickets.
+exit=0
+$ -m alembic current
+0001_initial (head)
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+exit=0
+$ -m alembic check
+No new upgrade operations detected.
+INFO  [alembic.runtime.migration] Context impl SQLiteImpl.
+INFO  [alembic.runtime.migration] Will assume non-transactional DDL.
+exit=0
+# exit=0 elapsed=5.49s

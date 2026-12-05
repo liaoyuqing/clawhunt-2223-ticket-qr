@@ -1,0 +1,23 @@
+# python -m scripts.ac_check
+# started 2026-12-05 09:45:58  elapsed 3.22s  exit=0
+[AC1] 篡改签名段/载荷段任一字符 | 期望=bad_signature | 实测=bad_signature | PASS | 证据=scripts/ac_check.py:AC1
+[AC1] 非分隔符位置全部命中 bad_signature | 期望=64 | 实测=64 | PASS | 证据=scripts/ac_check.py:AC1
+[AC1] 篡改段分隔符 | 期望=bad_format | 实测=bad_format | PASS | 证据=scripts/ac_check.py:AC1
+[AC1] 分隔符篡改命中数 | 期望=4 | 实测=4 | PASS | 证据=scripts/ac_check.py:AC1
+[AC2] t0+59s | 期望=ok | 实测=ok | PASS | 证据=scripts/ac_check.py:AC2
+[AC2] t0+60s | 期望=expired | 实测=expired | PASS | 证据=scripts/ac_check.py:AC2
+[AC2] payload 内 exp 与 qr_expires_at 一致 | 期望=1798450060 | 实测=1798450060 | PASS | 证据=scripts/ac_check.py:AC2
+[AC2] 版本递增后旧码 | 期望=version_mismatch | 实测=version_mismatch | PASS | 证据=scripts/ac_check.py:AC2
+[AC2] 版本递增后新码可验 | 期望=ok | 实测=ok | PASS | 证据=scripts/ac_check.py:AC2
+[AC2] 递增后新码里的 version 段已换到 2 | 期望=ok | 实测=ok | PASS | 证据=scripts/ac_check.py:AC2
+[AC3] 轮换窗口内 PREV 签出的码 | 期望=ok | 实测=ok | PASS | 证据=scripts/ac_check.py:AC3
+[AC3] 移除 PREV 后同一枚码 | 期望=bad_signature | 实测=bad_signature | PASS | 证据=scripts/ac_check.py:AC3
+[AC3] 轮换期间 CUR 码仍可验 | 期望=ok | 实测=ok | PASS | 证据=scripts/ac_check.py:AC3
+[AC4] 他人读取本人票据 | 期望=404 | 实测=404 | PASS | 证据=scripts/ac_check.py:AC4
+[AC4] 他人读取=不存在票的响应体 | 期望={'detail': 'not_found'} | 实测={'detail': 'not_found'} | PASS | 证据=scripts/ac_check.py:AC4
+[AC4] 作废票 status | 期望=revoked | 实测=revoked | PASS | 证据=scripts/ac_check.py:AC4
+[AC4] 作废票 qr_payload 字段 | 期望=False | 实测=False | PASS | 证据=scripts/ac_check.py:AC4
+[AC4] 作废票 qr_expires_at 字段 | 期望=False | 实测=False | PASS | 证据=scripts/ac_check.py:AC4
+
+[OK] 四条验收标准的证据全部符合期望
+# exit=0 elapsed=3.22s

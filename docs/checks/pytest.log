@@ -1,0 +1,18 @@
+# python -m pytest -q --durations=5
+# started 2026-12-05 09:45:55  elapsed 12.51s  exit=0
+........................................................................ [ 54%]
+...........................................................              [100%]
+============================== warnings summary ===============================
+C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\Administrator\.venvs\hf-bgm\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 5 durations =============================
+0.30s setup    tests/test_ticket_api.py::test_payload_is_regenerated_on_every_request
+0.12s setup    tests/test_ticket_api.py::test_valid_ticket_returns_full_view
+0.10s setup    tests/test_ticket_api.py::test_qr_payload_expires_after_sixty_seconds
+0.09s setup    tests/test_ticket_api.py::test_non_valid_status_omits_qr_fields[used-used]
+0.09s setup    tests/test_ticket_api.py::test_ticket_with_stale_version_is_signed_with_current_version
+131 passed, 1 warning in 4.15s
+# exit=0 elapsed=12.51s
